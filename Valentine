@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be My Valentine?</title>
+  <style>
+    :root { --bg1:#ffdee9; --bg2:#b5fffc; --card:#ffffffcc; --text:#1f1f1f; }
+    * { box-sizing: border-box; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, var(--bg1), transparent 55%),
+                  radial-gradient(circle at bottom right, var(--bg2), transparent 55%),
+                  #fff;
+      overflow:hidden;
+      padding: 24px;
+    }
+    .card{
+      width:min(680px, 100%);
+      background: var(--card);
+      border: 1px solid #ffffffaa;
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.12);
+      text-align:center;
+      position:relative;
+    }
+    h1{ margin:0 0 10px; font-size: clamp(28px, 4vw, 40px); }
+    p{ margin: 0 0 18px; font-size: 18px; opacity:.9; }
+    .heart{ font-size: 54px; line-height: 1; margin: 10px 0 18px; filter: drop-shadow(0 10px 12px rgba(255,0,90,.18)); }
+    .btns{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top: 14px; }
+    button{
+      border:0; cursor:pointer;
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 16px;
+      min-width: 160px;
+      transition: transform .08s ease, filter .2s ease;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+    .yes{ background: linear-gradient(135deg, #ff4d6d, #ff8fa3); color: white; }
+    .no{ background: #111; color: #fff; opacity:.95; }
+    .hint{ font-size: 13px; opacity:.75; margin-top: 14px; }
+
+    .result{
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #ffffffb0;
+      border: 1px solid #ffffffcc;
+      display:none;
+    }
+    .result.show{ display:block; }
+
+    /* confetti */
+    .confetti{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+    .piece{
+      position:absolute;
+      width:10px; height:14px;
+      opacity:.9;
+      transform: translateY(-20px) rotate(0deg);
+      animation: fall 1.8s linear forwards;
+    }
+    @keyframes fall{
+      to { transform: translateY(820px) rotate(720deg); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="confetti" id="confetti"></div>
+
+    <div class="heart">💘</div>
+    <h1>Will you be my Valentine?</h1>
+    <p id="subtitle">No pressure baby… but I really hope you say yes 😌</p>
+
+    <div class="btns">
+      <button class="yes" id="yesBtn">Yes 💖</button>
+      <button class="no" id="noBtn">No 🙈</button>
+    </div>
+
+    <div class="result" id="result"></div>
+  </main>
+
+<script>
+  // ✅ OPTIONAL: put YOUR number here for iMessage. Example: "+16045551234"
+  const YOUR_NUMBER = "+17783183590"; // <-- add your number (with +countrycode) or leave blank
+
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const result = document.getElementById("result");
+  const subtitle = document.getElementById("subtitle");
+  const confetti = document.getElementById("confetti");
+
+  let noCount = 0;
+  const noLines = [
+    "Okay okay 😅 But are you *sure*?",
+    "Waittt… think about snacks + a cute date though 🥺",
+    "I’m gonna pretend I didn’t see that 🙈 Try again?",
+    "This button seems suspicious… one more chance? 😌",
+    "Plot twist: the ‘Yes’ button is the correct answer 💘"
+  ];
+
+  function show(msg){
+    result.textContent = msg;
+    result.classList.add("show");
+  }
+
+  function popConfetti(){
+    confetti.innerHTML = "";
+    const pieces = 80;
+    for(let i=0;i<pieces;i++){
+      const d = document.createElement("div");
+      d.className = "piece";
+      d.style.left = Math.random()*100 + "%";
+      d.style.top = (-10 - Math.random()*40) + "px";
+      d.style.background = `hsl(${Math.random()*360}, 90%, 60%)`;
+      d.style.borderRadius = Math.random() > 0.5 ? "2px" : "999px";
+      d.style.animationDelay = (Math.random()*0.25) + "s";
+      d.style.transform = `translateY(-20px) rotate(${Math.random()*180}deg)`;
+      confetti.appendChild(d);
+    }
+    setTimeout(()=> confetti.innerHTML="", 2200);
+  }
+
+  yesBtn.addEventListener("click", () => {
+    subtitle.textContent = "YAY 😭💖";
+    popConfetti();
+    show("You just made me the happiest person. 💘\n\nText me “I said yes” so we can plan our date!");
+
+    // If you filled in YOUR_NUMBER, this opens iMessage with a prefilled text.
+    if (YOUR_NUMBER && YOUR_NUMBER.trim().length > 0) {
+      const body = encodeURIComponent("I said yes 💖 I’ll be your Valentine!");
+      // iOS supports sms: scheme. Use ?body= (widely used). Some devices also accept &body=
+      window.location.href = `sms:${YOUR_NUMBER}?body=${body}`;
+    }
+  });
+
+  noBtn.addEventListener("click", () => {
+    noCount++;
+    const line = noLines[Math.min(noCount-1, noLines.length-1)];
+    subtitle.textContent = line;
+
+    // Make Yes button a little bigger each time 😄
+    const scale = 1 + Math.min(noCount * 0.08, 0.6);
+    yesBtn.style.transform = `scale(${scale})`;
+    show("It’s okay if the answer is no — I still like you a lot 🤍");
+  });
+</script>
+</body>
+</html>
